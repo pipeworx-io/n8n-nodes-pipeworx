@@ -1,0 +1,14 @@
+{
+	"node": "n8n-nodes-pipeworx.pipeworx",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/pipeworx-io/n8n-nodes-pipeworx#credentials" }
+		],
+		"primaryDocumentation": [
+			{ "url": "https://github.com/pipeworx-io/n8n-nodes-pipeworx#readme" }
+		]
+	}
+}

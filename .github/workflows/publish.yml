@@ -1,0 +1,46 @@
+# Publishes to npm with a provenance attestation when a version tag is pushed.
+# Auth is npm trusted publishing (OIDC): no NPM_TOKEN secret exists or is needed.
+#
+# One-time setup on npmjs.com (package settings > Trusted Publisher > GitHub Actions):
+#   Organization or user: pipeworx-io
+#   Repository:           n8n-nodes-pipeworx
+#   Workflow filename:    publish.yml
+#   Environment:          (blank)
+#
+# Release: bump "version" in package.json, commit, then
+#   git tag 0.1.0 && git push origin 0.1.0
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm trusted publishing and provenance
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # ships npm >= 11.5.1, required for OIDC trusted publishing
+          registry-url: https://registry.npmjs.org
+
+      - name: Check tag matches package.json version
+        run: test "$GITHUB_REF_NAME" = "$(node -p "require('./package.json').version")"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
+        env:
+          # n8n-node's prepublishOnly guard blocks plain `npm publish` unless this is set.
+          RELEASE_MODE: 'true'
